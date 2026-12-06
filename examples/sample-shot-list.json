@@ -1,0 +1,70 @@
+{
+  "title": "Code-Driven Promo (15s @ 120 BPM)",
+  "format": {
+    "aspect": "16:9",
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration_s": 15.0,
+  "engine": "hyperframes-gsap",
+  "visual_system": {
+    "background": "#0B0D10",
+    "ink": "#F4F4F1",
+    "accent": "#FF4D2E",
+    "fonts": ["Geist", "Geist Mono"],
+    "anchor": "Persistent 1px hairline outer frame + horizontal accent rule that morphs across cuts"
+  },
+  "audio": {
+    "mode": "music",
+    "source": "song.mp3",
+    "bpm": 120.0,
+    "target_lufs": -14.0
+  },
+  "shots": [
+    {
+      "id": "S01_open",
+      "bar": 1,
+      "start_s": 0.0,
+      "end_s": 4.0,
+      "hit_s": 2.0,
+      "on_screen_text": "STOP ANIMATING. START DIRECTING.",
+      "visual": "Hairline frame snaps open at 0.0s; mask-revealed two-line display headline peaks on beat 5 (2.0s) with accent bar punch.",
+      "audio_cue": "Song sample 0; soft mechanical click at 2.0s",
+      "transition": "Hard cut on bar 3 downbeat (4.0s)"
+    },
+    {
+      "id": "S02_system",
+      "bar": 3,
+      "start_s": 4.0,
+      "end_s": 8.0,
+      "hit_s": 6.0,
+      "on_screen_text": "EVERY FRAME IS CODE",
+      "visual": "Accent bar expands into a 3-column live beat grid; beat markers tick on 4.5s, 5.0s, 5.5s and lock solid on 6.0s.",
+      "audio_cue": "Subtle riser 5.5s-6.0s into snare hit",
+      "transition": "Match-cut zoom through center column at 8.0s"
+    },
+    {
+      "id": "S03_proof",
+      "bar": 5,
+      "start_s": 8.0,
+      "end_s": 12.0,
+      "hit_s": 10.0,
+      "on_screen_text": "CHECKS, NOT GUESSES",
+      "visual": "Rapid 1-beat staccato UI cards showing -14.0 LUFS meter, 0.0ms drift badge, and 0f HIT strip; freezes crisp at 10.0s.",
+      "audio_cue": "Main drop at 8.0s; full percussive stop at 10.0s",
+      "transition": "Wipe via accent bar at 12.0s"
+    },
+    {
+      "id": "S04_resolve",
+      "bar": 7,
+      "start_s": 12.0,
+      "end_s": 15.0,
+      "hit_s": 12.0,
+      "on_screen_text": "MOTION DIRECTOR",
+      "visual": "Clean light-inverted canvas (#F4F4F1) with bold brand lockup centered, calm 2% drift hold until clean end at 15.0s.",
+      "audio_cue": "Clean tail decay 14.2s-15.0s",
+      "transition": "Hold to final frame"
+    }
+  ]
+}

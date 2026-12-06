@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=1920, initial-scale=1" />
+  <title>Motion Director · Deterministic GSAP Starter</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --ink: #f4f4f1;
+      --accent: #ff4d2e;
+      --muted: rgba(244, 244, 241, 0.14);
+      --font-display: "Geist", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-display);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    .stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      padding: 108px 192px; /* 10% safe margin */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .grid-rule {
+      position: absolute;
+      inset: 96px;
+      border: 1px solid var(--muted);
+      pointer-events: none;
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 26px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+
+    .line {
+      overflow: hidden;
+      line-height: 0.98;
+    }
+
+    .headline {
+      font-size: 136px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      will-change: transform;
+      transform: translateZ(0);
+    }
+
+    .accent-bar {
+      width: 240px;
+      height: 10px;
+      background: var(--accent);
+      margin-top: 44px;
+      transform-origin: left center;
+    }
+  </style>
+  <!-- Replace with local self-hosted gsap.min.js for offline deterministic renders -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+</head>
+<body>
+  <main class="stage">
+    <div class="grid-rule" id="rule"></div>
+    <div class="kicker"><span id="kicker-text" style="display:inline-block">01 · ONE SYSTEM</span></div>
+    <div class="line"><div class="headline" id="h1">Every frame</div></div>
+    <div class="line"><div class="headline" id="h2">written in code.</div></div>
+    <div class="accent-bar" id="bar"></div>
+  </main>
+
+  <script>
+    // Deterministic master timeline — paused at 0 and scrubbed purely via window.seekTo(seconds)
+    const FPS = 30;
+    const DURATION_S = 10.0;
+
+    // Quantize beat times to exact frames
+    const q = (sec) => Math.round(sec * FPS) / FPS;
+
+    const tl = gsap.timeline({ paused: true });
+
+    // Initial state
+    tl.set(["#kicker-text", "#h1", "#h2"], { yPercent: 115 })
+      .set("#bar", { scaleX: 0 })
+      .set("#rule", { opacity: 0, scale: 0.98 });
+
+    // Beat 1 (0.50s): frame opens & kicker rises
+    tl.to("#rule", { opacity: 1, scale: 1, duration: 0.6, ease: "expo.out" }, q(0.0))
+      .to("#kicker-text", { yPercent: 0, duration: 0.5, ease: "power4.out" }, q(0.25))
+      // Beat 2 (1.00s): headline mask reveal (peak lands on 1.00s)
+      .to("#h1", { yPercent: 0, duration: 0.55, ease: "expo.out" }, q(0.75))
+      .to("#h2", { yPercent: 0, duration: 0.55, ease: "expo.out" }, q(0.90))
+      // Beat 4 (2.00s): accent bar punch
+      .to("#bar", { scaleX: 1, duration: 0.45, ease: "expo.out" }, q(1.85))
+      // Subtle micro-life drift during hold
+      .to(".stage", { scale: 1.025, duration: 4.0, ease: "none" }, q(2.0));
+
+    // Contract required by deterministic frame capturers (HyperFrames / Playwright)
+    window.MOTION_META = { fps: FPS, duration: DURATION_S, width: 1920, height: 1080 };
+    window.seekTo = function (seconds) {
+      tl.time(Math.max(0, Math.min(DURATION_S, seconds)), false);
+    };
+
+    document.fonts.ready.then(() => {
+      window.seekTo(0);
+      window.__sceneReady = true;
+    });
+  </script>
+</body>
+</html>
